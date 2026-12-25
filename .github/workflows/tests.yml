@@ -1,0 +1,45 @@
+name: Tests
+
+# Installs the locked packages as the README says, starts NodeLab and runs the tests.
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "**/ux/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install NodeLab
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --require-hashes -r requirements.lock
+      - name: Start NodeLab and simulate a day
+        run: |
+          $p = Start-Process .venv\Scripts\python -ArgumentList "-m", "nodelab", "--no-browser" -PassThru -NoNewWindow
+          $u = "http://127.0.0.1:8000"
+          $h = @{ "X-NodeLab-Session" = "0" * 32 }
+          foreach ($i in 1..60) { try { Invoke-WebRequest "$u/" | Out-Null; break } catch { Start-Sleep 1 } }
+          $d = Invoke-RestMethod "$u/api/day/sample" -Method Post -Headers $h
+          $body = @{ data_id = $d.id; config = @{ solar_area_m2 = 0 } } | ConvertTo-Json
+          $r = Invoke-RestMethod "$u/api/day/run" -Method Post -Body $body -ContentType "application/json" -Headers $h
+          if ($r.manifest.minutes -ne 1440) { throw "The simulation did not give a full day" }
+          Write-Host "Simulated $($r.manifest.minutes) minutes in $($r.seconds) s"
+          Stop-Process -Id $p.Id
+      - name: Test
+        run: |
+          .venv\Scripts\python -m pip install --require-hashes -r requirements-dev.lock
+          .venv\Scripts\python -m pytest -q

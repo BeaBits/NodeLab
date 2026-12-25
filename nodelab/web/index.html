@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NodeLab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161d26'/><path d='M16 9V17.5M16 17.5L8.5 24M16 17.5L23.5 24' stroke='%230b5cff' stroke-width='3' fill='none' stroke-linecap='round'/><g fill='%230b5cff'><circle cx='16' cy='8' r='3.6'/><circle cx='8.2' cy='24' r='3.6'/><circle cx='23.8' cy='24' r='3.6'/></g></svg>">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="sim">
+<header>
+  <svg id="net" aria-hidden="true" viewBox="0 0 520 56" preserveAspectRatio="xMaxYMid slice"><path d="M40 44L104 26L150 46L214 14L270 34L330 8L384 40L446 18L520 36M104 26L214 14M150 46L270 34M214 14L330 8M270 34L384 40M330 8L446 18M384 40L470 52L446 18"/><g><circle cx="40" cy="44" r="2.5"/><circle cx="104" cy="26" r="3.5"/><circle cx="150" cy="46" r="2.5"/><circle cx="214" cy="14" r="3"/><circle cx="270" cy="34" r="4"/><circle cx="330" cy="8" r="2.5"/><circle cx="384" cy="40" r="3.5"/><circle cx="446" cy="18" r="3"/><circle cx="470" cy="52" r="2.5"/></g></svg>
+  <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6V17.5M16 17.5L5.5 26M16 17.5L26.5 26"/><circle cx="16" cy="5.6" r="4"/><circle cx="5.4" cy="26" r="4"/><circle cx="26.6" cy="26" r="4"/></svg>NodeLab</span>
+  <div id="tabs" role="tablist" aria-label="Vyer"><button role="tab" id="t-sim" aria-controls="sim" data-t="sim" aria-selected="true">Simulering</button><button role="tab" id="t-ana" aria-controls="ana" data-t="ana" aria-selected="false" tabindex="-1">Analys</button><button role="tab" id="t-adv" aria-controls="adv" data-t="adv" aria-selected="false" tabindex="-1">Avancerat</button><button role="tab" id="t-met" aria-controls="met" data-t="met" aria-selected="false" tabindex="-1">Metod</button></div>
+</header>
+<div id="act" role="toolbar" aria-label="Åtgärder">
+  <button id="run" type="submit" form="form" aria-disabled="true">Simulera</button>
+  <span role="group" class="view" aria-label="Vad bilden visar"><button id="v-before" type="button" aria-pressed="false" aria-disabled="true">Visa före</button><button id="v-after" type="button" aria-pressed="false" aria-disabled="true">Visa efter</button><button id="v-both" type="button" aria-pressed="false" aria-disabled="true">Visa båda</button></span>
+  <span role="group" aria-label="Ändringen"><button id="keep" type="button" aria-disabled="true">Utgå från efter</button><button id="undo" type="button" aria-disabled="true">Ångra ändringen</button></span>
+  <p id="msg" role="status">Laddar kartan.</p>
+  <span role="group" aria-label="Hela simuleringen"><button id="reset" type="button" title="Tillbaka till startläget, för en helt ny simulering">Börja om</button><button id="exp" type="button" aria-disabled="true">Ladda ner</button></span>
+</div>
+<main>
+  <form id="form" aria-label="Inställningar">
+    <div id="scroll">
+    <h2 class="st"><i>1</i><label for="q">Välj plats</label></h2>
+    <div class="search"><input id="q" type="search" placeholder="Sök plats" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
+    <div id="mapslot"><div id="mapbox"><div id="map" role="region" aria-label="Sverigekarta. Klicka för att välja plats, eller sök plats ovanför."></div><button type="button" id="big" aria-pressed="false">Förstora kartan</button></div></div>
+    <p class="site"><strong id="place">Örebro</strong><span id="siteinfo"></span></p>
+    <div id="live" hidden>
+      <label class="f2"><span>Elområde</span><select id="zone" disabled></select></label><p id="zhint" class="hint"></p>
+      <label class="f2"><span>Dygn</span><select id="lday"></select></label>
+      <button id="get" type="button" class="sec">Hämta pris och väder</button>
+      <button id="froz" type="button" class="sec">Använd exempel från Norrköping</button>
+      
+      
+      <ul id="stat"></ul>
+    </div>
+    <h2 class="st" id="sth"><i>2</i>Välj station</h2>
+    <div id="stations" role="group" aria-labelledby="sth"></div>
+    <h2 class="st" id="easyh"><i>3</i>Ändra själv</h2>
+    <div id="easy" role="group" aria-labelledby="easyh"></div>
+    </div>
+    <div class="run" hidden><p id="ready" role="status" hidden></p><div id="ok" hidden><label class="chk" id="estbox" hidden><input type="checkbox" id="est"><span>Tillåt uppskattad sol från molnighet<small>Uppmätt sol finns inte för dygnet.</small></span></label><label class="chk" id="fillbox" hidden><input type="checkbox" id="fill"><span>Räkna fram väder som saknas<small id="fillnote"></small></span></label></div></div>
+  </form>
+
+  <section class="tab" id="sim" role="tabpanel" aria-labelledby="t-sim">
+    <div id="kpis"><dl id="kpi" aria-live="polite"></dl><div class="seg" id="per" role="group" aria-label="Nyckeltalen gäller"><button type="button" data-p="day" aria-pressed="true">Dygnet</button><button type="button" data-p="year" aria-pressed="false">Året</button></div></div>
+    <div id="ask"><div id="top"><h1 id="story" aria-live="polite">Startar. Första gången kan det ta upp till en minut.</h1></div><div id="ideas" role="group" aria-labelledby="askh"><b id="askh">Vad händer om?</b></div></div>
+    <div id="stages"><p id="old" hidden></p><figure id="figA"><figcaption><b id="headA">Så ser stationen ut</b><span id="sayA"></span></figcaption><div class="box"><svg id="stageA" role="img" aria-label="Energinoden"></svg></div></figure><figure id="figB" hidden><figcaption><b id="headB"></b><span id="sayB"></span></figcaption><div class="box"><svg id="stageB" role="img" aria-label="Energinoden efter ändringen"></svg></div></figure></div>
+    <div id="ctl"><button id="pp" type="button" disabled>Spela</button><label class="sp"><span>Långsamt</span><input id="fart" type="range" min="0" max="7" step="1" value="3" aria-label="Uppspelningens hastighet"><span>Snabbt</span></label><output id="clock">00:00</output>
+      <div class="mode" role="radiogroup" aria-label="Vilket underlag som används"><label><input type="radio" name="mode" id="m-year" value="year" checked><span>Exempelår</span></label><label><input type="radio" name="mode" id="m-day" value="day"><span>Riktigt elpris i dag</span></label></div><span id="daybox"><select id="dom" aria-label="Dag"></select><select id="month" aria-label="Månad"></select><select id="jump" aria-label="Vilket dygn som visas" title="Händelserikt dygn: dygnet där sol, batteri och kö syns bäst samtidigt. Det är inte ett typiskt dygn."><option value="all">Händelserikt dygn</option><option value="max_queue">Mest kö</option><option value="solar">Mest sol</option><option value="batt_out">Mest batteri</option><option value="winter">Vinter, 15 januari</option><option value="summer">Sommar, 15 juli</option><option value="">Eget val</option></select></span></div>
+    <div id="tl"><svg id="chart" aria-hidden="true"></svg><input id="time" type="range" min="0" max="1439" value="960" disabled aria-label="Tid på dygnet"></div>
+    <p id="foot"><span id="key"></span><span id="syn">Syntetiska data</span><span id="gridnote">Nätgränsen är antagen</span><span>Kostnad utan laddplatser, nätavgift, skatt och moms</span></p>
+  </section>
+
+  <section class="tab" id="ana" role="tabpanel" aria-labelledby="t-ana" hidden>
+    <p id="oldana" hidden></p><p id="noana">Simulera först, så visas analysen här.</p>
+    <div id="anabox" hidden><p id="for" class="hint"></p><h1 id="lead"></h1>
+      <div id="diffbox" hidden><p id="diffnote"></p><div class="scroll"><table id="diff"></table></div></div>
+      <div id="yearbox"><h2>Energi per dygn, snitt över sju dagar</h2><div id="year" class="chart"></div><p class="hint">Klicka på en dag för att se den i animationen.</p></div>
+      <div id="pricebox" hidden><h2>Spotpris per kvart</h2><div id="price" class="chart"></div></div>
+      <h2>Alla nyckeltal</h2><div class="scroll"><table id="cmp"></table></div>
+      <p class="hint" id="cmpnote">Tolkat examensarbete är en modellvariant med andra ankomster och en annan solformel. Den är ingen exakt reproduktion.</p>
+      </div>
+  </section>
+
+  <section class="tab" id="adv" role="tabpanel" aria-labelledby="t-adv" hidden><h1>Avancerat</h1><p class="hint">Alla antaganden i modellen. Ändringar gäller nästa simulering.</p>
+    <h2>Platser och värden från examensarbetet</h2><div id="presets" role="group" aria-label="Platser i examensarbetet"></div><div id="fields"></div></section>
+
+  <section class="tab" id="met" role="tabpanel" aria-labelledby="t-met" hidden><h1>Så räknar NodeLab</h1>
+    <div class="cols"><div><h2>Modellens regler</h2><ul>
+      <li>Ett fordon väntar bara när alla platser för dess typ är upptagna. Den som kom först får nästa lediga plats. Ingen ger upp och åker vidare, så väntan kan bli mycket lång.</li>
+      <li>Effekten delas ut i block. Bilar går före lastbilar.</li>
+      <li>Solel går först till fordonen, sedan till batteriet och sist till försäljning.</li>
+      <li>Batteriet används när den lagrade elen är värd högst lika mycket som elen kostar just då. Annars köps el.</li>
+      <li>Batteriet köper el när priset är högst hälften av snittet för det senaste dygnet.</li></ul></div>
+    <div><h2>Nyckeltalen</h2><ul>
+      <li><b>Självförsörjning</b> är den del av elen till fordonen som kommer från de egna solcellerna, direkt eller genom batteriet. El som batteriet köpt från nätet räknas inte. Ett högt värde säger inget om ifall elen räcker till alla fordon.</li>
+      <li><b>Fordon som väntar</b> gäller de som kommer under perioden.</li>
+      <li><b>Batteri</b> är all el som batteriet lämnar till fordonen, oavsett ursprung.</li>
+      <li><b>Kostnad</b> är elpris och årlig del av investeringen i laddeffekt, batteri och solceller, delat med levererad el. Den visar inte om en investering lönar sig.</li>
+      <li><b>Effekten räcker ej</b> är tiden då sol, batteri och elnät tillsammans inte kan ge den effekt fordonen begär. Då laddar alla långsammare.</li></ul></div>
+    <div><h2>Före och efter</h2><p>Båda körningarna får samma fordon, väder och elpris. Skillnaden beror därför på det du ändrat, inom modellen. De fem slumpfröna är alternativa slumpningar av samma år, inte fem kalenderår och ingen prognos.</p>
+      <h2>I animationen</h2><p>Varje bil och lastbil är ett simulerat fordon. Antal, effekt och batterinivå kommer från simuleringen, minut för minut. Körvägen, vilken plats ett fordon får och prickarnas fart är bara teckning.</p><p>Dygnet som visas först är valt för att sol, batteri och kö ska synas samtidigt. Det är inte ett typiskt dygn. Nyckeltalen för året gäller alla dygn.</p></div>
+    <div><h2>Begränsningar</h2><ul id="warn"><li>Resultaten är inte jämförda med någon verklig laddstation.</li></ul><p>Nätgränsen är ett antagande. Kartan säger inget om hur starkt elnätet är på platsen. <b>Avlägsen energinod</b> är ett exempel med svagt nät som eftersträvar självförsörjning. Den är inte oberoende av elnätet.</p><p>Med <b>Elnät, högst</b> 0 köps ingen el. Sätt även <b>Högsta försäljning</b> till 0 under Avancerat för en station helt utan nät. Det är en simulerad nollgräns, inte en tekniskt validerad ödrift och ingen garanti för självförsörjning.</p></div>
+    <div><h2>Indata i den här körningen</h2><p id="dlead">Ingen körning ännu.</p><table id="srcs"></table><p id="meta" class="hint"></p></div>
+    <div><h2>Källor</h2><p class="hint">Väder: SMHI, CC BY 4.0, bearbetat av NodeLab. Elpris: Elpriset just nu.se. Karta: Natural Earth. Orter: GeoNames, CC BY 4.0. Elområden: entsoe-py, ungefärliga gränser. Modellen bygger på Peter Anderssons examensarbete <i>Modeling of an energy node</i>, LTH 2023.</p></div></div></section>
+</main>
+<script src="vendor/plotly-basic.min.js"></script><script type="module" src="app.js"></script>
+</body></html>

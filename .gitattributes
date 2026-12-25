@@ -1,0 +1,2 @@
+# Frozen responses must keep their exact bytes on Windows too
+nodelab/samples/* -text

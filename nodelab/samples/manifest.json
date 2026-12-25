@@ -1,0 +1,197 @@
+{
+  "retrieval_date_sweden": "2026-12-25",
+  "purpose": "Frozen example day and test fixtures. SMHI responses are preserved unchanged, CC BY 4.0. The prices are synthetic.",
+  "source_terms": {
+    "SMHI": "https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning",
+    "SMHI STRÅNG": "https://strang.smhi.se/extraction/index.php (acknowledgement; notify provider before production use)"
+  },
+  "datasets": [
+    {
+      "filename": "snow_norrkoping.json",
+      "source_url": "https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/16.158/lat/58.5812/data.json",
+      "provider": "SMHI",
+      "kind": "forecast",
+      "units": "provider parameter-specific units; air_temperature deg C and wind_speed m/s per parameter documentation",
+      "sha256": "976dc5c803ae22ea941a1d47a09447b3e6836fe12852f1d4eeff1ab5f18848dd",
+      "details": {
+        "count": 93,
+        "first": "2026-12-25T00:00:00Z",
+        "last": "2027-01-04T06:00:00Z",
+        "ordering": "ascending",
+        "reference_time": "2026-12-24T23:15:00Z",
+        "created_time": "2026-12-24T23:34:58Z",
+        "returned_geometry": {
+          "type": "Point",
+          "coordinates": [
+            16.158549,
+            58.577821
+          ]
+        },
+        "requested_coordinates": [
+          16.158,
+          58.5812
+        ]
+      }
+    },
+    {
+      "filename": "mesan_norrkoping.json",
+      "source_url": "https://opendata-download-metanalys.smhi.se/api/category/mesan2g/version/3/geotype/point/lon/16.158/lat/58.5812/data.json",
+      "provider": "SMHI",
+      "kind": "model_analysis",
+      "units": "provider parameter-specific units; air_temperature deg C and wind_speed m/s per parameter documentation",
+      "sha256": "b0f0285701a6d6268dd751261d242a80c1d7dd8065adb5f04383b276bbe7e62f",
+      "details": {
+        "count": 24,
+        "first": "2026-12-24T23:00:00Z",
+        "last": "2026-12-24T00:00:00Z",
+        "ordering": "descending",
+        "reference_time": "2026-12-24T23:00:00Z",
+        "created_time": "2026-12-24T23:40:23Z",
+        "returned_geometry": {
+          "type": "Point",
+          "coordinates": [
+            16.158549,
+            58.577821
+          ]
+        },
+        "requested_coordinates": [
+          16.158,
+          58.5812
+        ]
+      }
+    },
+    {
+      "filename": "strang_norrkoping.json",
+      "source_url": "https://opendata-download-metanalys.smhi.se/api/category/strang1g/version/1/geotype/point/lon/16.158/lat/58.5812/parameter/117/data.json?from=2026-12-23&to=2026-12-24&interval=hourly",
+      "provider": "SMHI STRÅNG",
+      "kind": "model_analysis",
+      "units": "global irradiance, W/m² (hourly; model value, not point measurement)",
+      "sha256": "4c6d8b035acc0d7c8763a8bd733e3b5d117c162b7d096b97f30aa3ea06985609",
+      "details": {
+        "count": 24,
+        "first": "2026-12-23T00:00:00Z",
+        "last": "2026-12-23T23:00:00Z",
+        "requested_coordinates": [
+          16.158,
+          58.5812
+        ]
+      }
+    },
+    {
+      "filename": "smhi_lund_solar_latest_day.json",
+      "source_url": "https://opendata-download-metobs.smhi.se/api/version/latest/parameter/11/station/53445/period/latest-day/data.json",
+      "provider": "SMHI",
+      "kind": "station_observation",
+      "units": "watt per kvadratmeter",
+      "sha256": "53334e09b511f69a58ef447f85cd226e678f1d04b1a0d61f22562f44857a66fc",
+      "details": {
+        "count": 24,
+        "first_epoch_ms": 1798066800000,
+        "last_epoch_ms": 1798149600000,
+        "station": {
+          "key": "53445",
+          "name": "Lund Sol",
+          "owner": "SMHI",
+          "ownerCategory": "CLIMATE",
+          "measuringStations": "CORE",
+          "height": 2.0
+        },
+        "parameter": {
+          "key": "11",
+          "name": "Global Irradians (svenska stationer)",
+          "summary": "medelvärde 1 timma, varje timme",
+          "unit": "watt per kvadratmeter"
+        }
+      }
+    },
+    {
+      "filename": "smhi_horby_temp_latest_day.json",
+      "source_url": "https://opendata-download-metobs.smhi.se/api/version/latest/parameter/1/station/53530/period/latest-day/data.json",
+      "provider": "SMHI",
+      "kind": "station_observation",
+      "units": "celsius",
+      "sha256": "f14c7c92568b8ecbe9c8a9f045758dad93725d84f1e000e7e73cdd38cae46041",
+      "details": {
+        "count": 25,
+        "first_epoch_ms": 1798066800000,
+        "last_epoch_ms": 1798153200000,
+        "station": {
+          "key": "53530",
+          "name": "Hörby A",
+          "owner": "SMHI",
+          "ownerCategory": "CLIMATE",
+          "measuringStations": "CORE",
+          "height": 2.0
+        },
+        "parameter": {
+          "key": "1",
+          "name": "Lufttemperatur",
+          "summary": "momentanvärde, 1 gång/tim",
+          "unit": "celsius"
+        }
+      }
+    },
+    {
+      "filename": "price_SE1_2026-12-25.json",
+      "source_url": "synthetic",
+      "provider": "NodeLab",
+      "kind": "synthetic",
+      "units": "SEK/kWh",
+      "sha256": "33276a16b3cff803f46dd12915ddfc6455b3c9306efb50bdc4693e01c6b9222e",
+      "details": {
+        "note": "Invented day profile with a morning and an evening peak. Not market prices."
+      }
+    },
+    {
+      "filename": "price_SE2_2026-12-25.json",
+      "source_url": "synthetic",
+      "provider": "NodeLab",
+      "kind": "synthetic",
+      "units": "SEK/kWh",
+      "sha256": "20560299b11c007faeff4c7ea270e5350c82789a8b857b83fb94982e392e16a7",
+      "details": {
+        "note": "Invented day profile with a morning and an evening peak. Not market prices."
+      }
+    },
+    {
+      "filename": "price_SE3_2026-12-25.json",
+      "source_url": "synthetic",
+      "provider": "NodeLab",
+      "kind": "synthetic",
+      "units": "SEK/kWh",
+      "sha256": "ca4a20f834d586f8aaf9fca82c8d2a2b069a18aebad7997f31248085bdd67f90",
+      "details": {
+        "note": "Invented day profile with a morning and an evening peak. Not market prices."
+      }
+    },
+    {
+      "filename": "price_SE4_2026-12-25.json",
+      "source_url": "synthetic",
+      "provider": "NodeLab",
+      "kind": "synthetic",
+      "units": "SEK/kWh",
+      "sha256": "3a685add769ebcb66c347fefa44d879e742497c8a03a17193310fa74dc4c8e3f",
+      "details": {
+        "note": "Invented day profile with a morning and an evening peak. Not market prices."
+      }
+    }
+  ],
+  "traffic": {
+    "status": "schema only; no authenticated API tested",
+    "reason": "creation of API key failed for product owner",
+    "schemas": [
+      {
+        "file": "response_TrafficFlow_v1.6.xsd",
+        "sha256": "89effd500cefcc2d5bc00fad8232357686648cf185e3bef9c24c566374138a7c",
+        "source": "Trafikverket data model, user-downloaded public schema; no API response records",
+        "documentation": "https://data.trafikverket.se/documentation/datacache/data-model"
+      },
+      {
+        "file": "response_Trafik_v1.2.xsd",
+        "sha256": "792b53e438a41b2a3fce8b8adf5bf6c2c8e205fc2b344d3e4b5a62f6df00cf38",
+        "source": "Trafikverket data model, user-downloaded public schema; no API response records",
+        "documentation": "https://data.trafikverket.se/documentation/datacache/data-model"
+      }
+    ]
+  }
+}
