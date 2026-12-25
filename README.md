@@ -2,7 +2,7 @@
 
 **Simulate an electric vehicle charging station anywhere in Sweden, and see what happens when you change it.**
 
-Too few chargers create queues. Too many stand unused. A weak grid connection slows everyone down. NodeLab lets you try different stations with solar panels, batteries and grid limits, and shows the effect minute by minute. No engineering background is needed.
+Too few chargers create queues. Too many stand unused. A weak grid connection slows everyone down. NodeLab lets you try different stations with solar panels, batteries and grid limits, and shows the effect minute by minute. 
 
 ![NodeLab: choose a place and a station, watch the simulation, remove the battery and compare before and after](docs/demo.gif)
 
